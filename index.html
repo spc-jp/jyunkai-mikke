@@ -1,0 +1,1086 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>巡回みっけ｜Smile Plus Consulting</title>
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@400;600;700&family=Noto+Sans+JP:wght@300;400;500;700&family=DM+Serif+Display&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<style>
+:root {
+  --teal:    #0d5c6b;
+  --teal2:   #0a4a57;
+  --teal3:   #e8f4f5;
+  --gold:    #b8860b;
+  --gold-bg: #fff8e1;
+  --navy:    #0d1a2e;
+  --bg:      #f4f6fb;
+  --surface: #ffffff;
+  --border:  #e2e6f0;
+  --text:    #1a1f35;
+  --muted:   #6b7494;
+  --success: #047857;
+  --danger:  #dc2626;
+  --shadow:  0 2px 16px rgba(13,92,107,0.08);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'Noto Sans JP', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+
+/* ===== HEADER ===== */
+.header {
+  background: var(--surface);
+  border-bottom: 3px solid var(--teal);
+  position: sticky; top: 0; z-index: 50;
+  box-shadow: 0 2px 12px rgba(13,92,107,0.1);
+}
+.header-inner {
+  max-width: 960px; margin: 0 auto;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 18px 24px;
+}
+.logo-area { display: flex; align-items: center; gap: 16px; }
+.logo-mark {
+  width: 42px; height: 42px; background: var(--teal); border-radius: 8px;
+  display: flex; align-items: center; justify-content: center;
+  font-family: 'Shippori Mincho', serif; font-size: 18px; color: white; font-weight: 700;
+  flex-shrink: 0;
+}
+.logo-texts {}
+.logo-title {
+  font-family: 'Shippori Mincho', serif;
+  font-size: 20px; font-weight: 700; color: var(--navy); letter-spacing: 2px;
+}
+.logo-sub { font-size: 11px; color: var(--muted); letter-spacing: 1px; margin-top: 2px; }
+.header-right { display: flex; align-items: center; gap: 10px; }
+.pro-tag {
+  background: var(--gold-bg); border: 1px solid #d4a017;
+  color: var(--gold); font-size: 11px; font-weight: 700;
+  padding: 5px 14px; border-radius: 20px; letter-spacing: 1px;
+}
+.price-chip {
+  background: var(--teal); color: white;
+  font-size: 13px; font-weight: 700; padding: 8px 20px; border-radius: 6px;
+  letter-spacing: 0.5px;
+}
+
+/* ===== MAIN ===== */
+.main { max-width: 960px; margin: 0 auto; padding: 32px 24px 80px; }
+
+/* ===== STEP BAR ===== */
+.step-bar {
+  display: flex; align-items: center; margin-bottom: 32px;
+  background: var(--surface); border-radius: 10px; padding: 20px 28px;
+  border: 1px solid var(--border); box-shadow: var(--shadow);
+}
+.step { display: flex; align-items: center; gap: 10px; }
+.step-num {
+  width: 30px; height: 30px; border-radius: 50%; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 13px; font-weight: 700; transition: all 0.3s;
+}
+.step-num.done { background: var(--teal); color: white; }
+.step-num.current { background: var(--teal); color: white; box-shadow: 0 0 0 4px rgba(13,92,107,0.18); }
+.step-num.todo { background: #e5e9f5; color: #9ca3af; }
+.step-label { font-size: 12px; font-weight: 700; white-space: nowrap; }
+.step-label.active-label { color: var(--teal); }
+.step-label.todo-label { color: #9ca3af; }
+.step-line { flex: 1; height: 2px; background: #e5e9f5; margin: 0 12px; transition: background 0.3s; }
+.step-line.done { background: var(--teal); }
+
+/* ===== CARD ===== */
+.card {
+  background: var(--surface); border-radius: 10px;
+  border: 1px solid var(--border); padding: 28px 32px;
+  margin-bottom: 20px; box-shadow: var(--shadow);
+}
+.card-title {
+  font-family: 'Shippori Mincho', serif;
+  font-size: 16px; font-weight: 700; color: var(--navy);
+  padding-bottom: 12px; margin-bottom: 22px;
+  border-bottom: 2px solid var(--teal); display: inline-block;
+}
+.section-hint { font-size: 12px; color: var(--muted); margin-bottom: 18px; margin-top: -12px; }
+
+/* ===== DROP ZONE ===== */
+.drop-zone {
+  border: 2px dashed #b8cdd0; border-radius: 10px;
+  padding: 52px 32px; text-align: center; cursor: pointer;
+  background: var(--teal3); transition: all 0.25s; position: relative;
+}
+.drop-zone:hover, .drop-zone.dragover {
+  border-color: var(--teal); background: #d4edf0;
+}
+.drop-zone.has-file { border-style: solid; border-color: var(--success); background: #ecfdf5; }
+.drop-input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.drop-icon { font-size: 44px; margin-bottom: 14px; }
+.drop-main { font-size: 16px; font-weight: 700; color: var(--navy); margin-bottom: 6px; }
+.drop-sub { font-size: 13px; color: var(--muted); margin-bottom: 20px; }
+.fmt-row { display: flex; justify-content: center; gap: 10px; }
+.fmt { font-size: 11px; font-weight: 700; padding: 5px 16px; border-radius: 20px; }
+.fmt.excel { background: #d1fae5; color: #065f46; }
+.fmt.pdf { background: #fee2e2; color: #991b1b; }
+
+.file-info {
+  display: none; align-items: center; gap: 12px;
+  background: #ecfdf5; border: 1px solid #6ee7b7;
+  border-radius: 8px; padding: 12px 18px; margin-top: 14px;
+}
+.file-info.visible { display: flex; }
+.file-name { font-size: 14px; font-weight: 700; color: var(--success); flex: 1; }
+.file-size { font-size: 12px; color: var(--muted); }
+.btn-clear {
+  background: none; border: 1px solid #d1d5db; border-radius: 4px;
+  padding: 4px 12px; font-size: 11px; color: var(--muted); cursor: pointer;
+  font-family: 'Noto Sans JP', sans-serif;
+}
+.btn-clear:hover { border-color: var(--danger); color: var(--danger); }
+
+.or-divider {
+  display: flex; align-items: center; gap: 14px;
+  color: var(--muted); font-size: 12px; letter-spacing: 1px;
+  margin: 22px 0;
+}
+.or-divider::before, .or-divider::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+
+/* ===== FORM ===== */
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px; }
+.form-row.three { grid-template-columns: 1fr 1fr 1fr; }
+.form-row.single { grid-template-columns: 1fr; }
+.form-group { display: flex; flex-direction: column; gap: 6px; }
+label { font-size: 11px; font-weight: 700; color: var(--muted); letter-spacing: 0.5px; }
+label .req { color: var(--danger); margin-left: 3px; }
+input[type="text"], input[type="number"], select, textarea {
+  border: 1.5px solid var(--border); border-radius: 6px;
+  padding: 11px 14px; font-size: 14px; color: var(--text);
+  font-family: 'Noto Sans JP', sans-serif; background: #fafbff;
+  outline: none; transition: all 0.2s; width: 100%;
+}
+input:focus, select:focus, textarea:focus {
+  border-color: var(--teal); box-shadow: 0 0 0 3px rgba(13,92,107,0.1); background: white;
+}
+textarea { resize: vertical; min-height: 72px; }
+
+/* ===== TONE ===== */
+.tone-wrap { margin-bottom: 28px; }
+.tone-label { font-size: 11px; font-weight: 700; color: var(--muted); letter-spacing: 0.5px; margin-bottom: 8px; }
+.tone-group { display: flex; gap: 8px; }
+.tone-btn {
+  flex: 1; padding: 11px 8px; border: 1.5px solid var(--border); border-radius: 6px;
+  background: #fafbff; font-size: 13px; color: var(--muted);
+  font-family: 'Noto Sans JP', sans-serif; cursor: pointer; text-align: center;
+  transition: all 0.2s; font-weight: 500;
+}
+.tone-btn:hover { border-color: var(--teal); color: var(--teal); }
+.tone-btn.active { border-color: var(--teal); background: var(--teal); color: white; font-weight: 700; }
+
+/* ===== GENERATE BUTTON ===== */
+.btn-generate {
+  width: 100%; padding: 18px;
+  background: var(--teal); border: none; border-radius: 8px;
+  font-size: 16px; font-weight: 700; letter-spacing: 2px; color: white;
+  font-family: 'Noto Sans JP', sans-serif; cursor: pointer; transition: all 0.25s;
+  display: flex; align-items: center; justify-content: center; gap: 12px;
+  box-shadow: 0 4px 16px rgba(13,92,107,0.25);
+}
+.btn-generate:hover { background: var(--teal2); transform: translateY(-1px); box-shadow: 0 8px 24px rgba(13,92,107,0.3); }
+.btn-generate:disabled { opacity: 0.6; transform: none; cursor: not-allowed; }
+.btn-icon { font-size: 20px; }
+
+/* ===== ERROR ===== */
+.error-box {
+  display: none; background: #fff5f5; border: 1.5px solid #fca5a5;
+  border-radius: 8px; padding: 14px 18px; color: var(--danger);
+  font-size: 14px; margin-bottom: 16px;
+}
+.error-box.visible { display: block; }
+
+/* ===== LOADING ===== */
+.loading-area { display: none; text-align: center; padding: 56px 24px; }
+.loading-area.visible { display: block; }
+.spinner {
+  width: 52px; height: 52px; margin: 0 auto 24px;
+  border: 4px solid var(--border); border-top-color: var(--teal);
+  border-radius: 50%; animation: spin 0.8s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+.loading-title { font-family: 'Shippori Mincho', serif; font-size: 18px; color: var(--navy); margin-bottom: 8px; }
+.loading-sub { font-size: 13px; color: var(--muted); margin-bottom: 24px; }
+.loading-steps { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.loading-step {
+  font-size: 12px; color: var(--muted); opacity: 0;
+  animation: fadeUp 0.5s ease forwards;
+  display: flex; align-items: center; gap: 8px;
+}
+.loading-step .check { color: var(--success); font-weight: 700; }
+@keyframes fadeUp { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+/* ===== OUTPUT ===== */
+.output-area { display: none; }
+.output-area.visible { display: block; }
+
+/* サマリーカード */
+.summary-card {
+  background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
+  overflow: hidden; margin-bottom: 20px; box-shadow: var(--shadow);
+}
+.summary-header {
+  background: var(--teal); padding: 14px 24px;
+  display: flex; align-items: center; justify-content: space-between;
+}
+.summary-header-title { font-family: 'Shippori Mincho', serif; font-size: 15px; color: white; letter-spacing: 1px; }
+.summary-meta { font-size: 11px; color: rgba(255,255,255,0.7); letter-spacing: 1px; }
+.summary-grid { display: grid; grid-template-columns: repeat(4, 1fr); }
+.stat-cell { padding: 22px 16px; text-align: center; border-right: 1px solid var(--border); border-top: 1px solid var(--border); }
+.stat-cell:last-child { border-right: none; }
+.stat-label { font-size: 10px; color: var(--muted); letter-spacing: 1px; margin-bottom: 8px; }
+.stat-val { font-family: 'DM Serif Display', serif; font-size: 26px; color: var(--navy); }
+.stat-val.up { color: var(--success); }
+.stat-val.down { color: var(--danger); }
+
+/* 課題・提案ボックス */
+.insights-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; padding: 16px 20px 20px; border-top: 1px solid var(--border); }
+.insight-box { background: #fafbff; border: 1px solid var(--border); border-radius: 8px; padding: 16px; }
+.insight-title { font-size: 11px; font-weight: 700; color: var(--muted); letter-spacing: 1px; margin-bottom: 10px; display: flex; align-items: center; gap: 6px; }
+.insight-item { font-size: 13px; color: var(--text); padding: 4px 0; display: flex; gap: 8px; align-items: flex-start; line-height: 1.6; }
+.insight-item::before { content: '▸'; color: var(--teal); flex-shrink: 0; font-size: 10px; margin-top: 4px; }
+
+/* コメントカード */
+.comment-card {
+  background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
+  overflow: hidden; margin-bottom: 14px; box-shadow: var(--shadow);
+  transition: box-shadow 0.2s;
+}
+.comment-card:hover { box-shadow: 0 4px 20px rgba(13,92,107,0.12); }
+.comment-header {
+  background: var(--teal); padding: 13px 22px;
+  display: flex; align-items: center; justify-content: space-between;
+}
+.comment-type { font-size: 12px; font-weight: 700; color: white; letter-spacing: 1px; }
+.comment-badge {
+  font-size: 10px; background: rgba(255,255,255,0.18); color: rgba(255,255,255,0.95);
+  padding: 4px 12px; border-radius: 20px; letter-spacing: 0.5px;
+}
+.comment-body {
+  padding: 22px 24px; font-size: 14px; line-height: 1.95; color: #374151;
+  background: white; white-space: pre-wrap; min-height: 80px;
+}
+.comment-footer {
+  padding: 12px 20px; background: #f8fafc; border-top: 1px solid var(--border);
+  display: flex; justify-content: flex-end; gap: 8px;
+}
+.btn-copy {
+  padding: 8px 22px; background: white; border: 1.5px solid var(--teal);
+  color: var(--teal); font-size: 12px; font-weight: 700;
+  border-radius: 5px; font-family: 'Noto Sans JP', sans-serif;
+  cursor: pointer; transition: all 0.2s; letter-spacing: 0.5px;
+}
+.btn-copy:hover { background: var(--teal); color: white; }
+.btn-copy.copied { background: var(--success); border-color: var(--success); color: white; }
+
+/* リセット */
+.btn-reset {
+  width: 100%; padding: 14px; background: transparent; border: 1.5px solid var(--border);
+  border-radius: 8px; color: var(--muted); font-size: 13px;
+  font-family: 'Noto Sans JP', sans-serif; cursor: pointer; margin-top: 8px; transition: all 0.2s;
+}
+.btn-reset:hover { border-color: var(--navy); color: var(--navy); }
+
+/* ===== FOOTER ===== */
+.footer {
+  text-align: center; padding: 28px; font-size: 11px; color: var(--muted); letter-spacing: 1px;
+  border-top: 1px solid var(--border); margin-top: 40px; background: var(--surface);
+}
+
+/* ===== ヘッダーアイコンボタン ===== */
+.hdr-icon-btn {
+  display: flex; align-items: center; gap: 6px;
+  padding: 8px 14px; border: 1.5px solid var(--border); border-radius: 6px;
+  background: white; color: var(--muted); font-size: 12px; font-weight: 700;
+  font-family: 'Noto Sans JP', sans-serif; cursor: pointer; transition: all 0.2s;
+  letter-spacing: 0.5px;
+}
+.hdr-icon-btn:hover { border-color: var(--teal); color: var(--teal); background: var(--teal3); }
+
+/* ===== サイドパネル共通 ===== */
+.side-panel { position: fixed; inset: 0; z-index: 200; display: none; }
+.side-panel.open { display: block; }
+.panel-backdrop { position: absolute; inset: 0; background: rgba(13,26,46,0.4); backdrop-filter: blur(2px); }
+.panel-body {
+  position: absolute; top: 0; right: 0; bottom: 0; width: 380px;
+  background: white; box-shadow: -8px 0 40px rgba(13,92,107,0.15);
+  display: flex; flex-direction: column; animation: slideIn 0.25s ease;
+}
+@keyframes slideIn { from { transform: translateX(100%); } to { transform: translateX(0); } }
+.panel-header {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 20px 24px; border-bottom: 2px solid var(--teal); flex-shrink: 0;
+}
+.panel-title { font-family: 'Shippori Mincho', serif; font-size: 18px; font-weight: 700; color: var(--navy); }
+.panel-close {
+  width: 32px; height: 32px; border-radius: 50%; border: 1.5px solid var(--border);
+  background: white; color: var(--muted); font-size: 14px; cursor: pointer;
+  display: flex; align-items: center; justify-content: center; transition: all 0.2s;
+}
+.panel-close:hover { border-color: var(--danger); color: var(--danger); }
+.panel-content { flex: 1; overflow-y: auto; padding: 24px; }
+
+/* ===== ガイド内コンテンツ ===== */
+.guide-section { margin-bottom: 24px; }
+.guide-label { font-size: 12px; font-weight: 700; color: var(--teal); letter-spacing: 1px; margin-bottom: 10px; }
+.guide-text { font-size: 13px; color: var(--text); line-height: 1.8; }
+.guide-text strong { color: var(--navy); }
+.guide-list { list-style: none; display: flex; flex-direction: column; gap: 8px; }
+.guide-list li {
+  font-size: 13px; color: var(--text); line-height: 1.7;
+  padding-left: 16px; position: relative;
+}
+.guide-list li::before { content: '▸'; color: var(--teal); position: absolute; left: 0; font-size: 10px; top: 4px; }
+.guide-sub { font-size: 11px; color: var(--muted); }
+.guide-note {
+  background: #fffbeb; border: 1px solid #fde68a; border-radius: 6px;
+  padding: 12px 14px; font-size: 12px; color: #92400e; line-height: 1.7;
+  margin-top: 8px;
+}
+
+/* ===== テーマ選択 ===== */
+.theme-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.theme-btn {
+  border: 2px solid var(--border); border-radius: 8px; padding: 14px 10px;
+  background: white; cursor: pointer; transition: all 0.2s; text-align: center;
+  font-family: 'Noto Sans JP', sans-serif;
+}
+.theme-btn:hover { border-color: var(--teal); }
+.theme-btn.active { border-color: var(--teal); background: var(--teal3); }
+.theme-swatch { width: 40px; height: 40px; border-radius: 8px; margin: 0 auto 8px; }
+.theme-name { font-size: 13px; font-weight: 700; color: var(--navy); margin-bottom: 2px; }
+.theme-desc { font-size: 11px; color: var(--muted); }
+
+/* ===== デモ・クリアボタン ===== */
+.demo-btn {
+  flex: 1; padding: 11px 12px; background: var(--teal); border: none; border-radius: 6px;
+  color: white; font-size: 13px; font-weight: 700; font-family: 'Noto Sans JP', sans-serif;
+  cursor: pointer; transition: all 0.2s;
+}
+.demo-btn:hover { background: var(--teal2); }
+.clear-btn {
+  flex: 1; padding: 11px 12px; background: white; border: 1.5px solid #fca5a5;
+  border-radius: 6px; color: var(--danger); font-size: 13px; font-weight: 700;
+  font-family: 'Noto Sans JP', sans-serif; cursor: pointer; transition: all 0.2s;
+}
+.clear-btn:hover { background: #fff5f5; }
+.demo-note {
+  margin-top: 20px; padding: 14px 16px;
+  background: var(--bg); border-radius: 6px;
+  font-size: 11px; color: var(--muted); line-height: 1.8;
+  border: 1px solid var(--border);
+}
+
+@media (max-width: 640px) {
+  .panel-body { width: 100%; }
+  .hdr-icon-btn span { display: none; }
+}
+
+@media (max-width: 640px) {
+  .form-row, .form-row.three { grid-template-columns: 1fr; }
+  .card { padding: 20px 16px; }
+  .summary-grid { grid-template-columns: 1fr 1fr; }
+  .insights-row { grid-template-columns: 1fr; }
+  .header-inner { flex-wrap: wrap; gap: 12px; }
+  .step-bar { padding: 16px; overflow-x: auto; }
+  .step-label { display: none; }
+  .main { padding: 20px 14px 60px; }
+}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header class="header">
+  <div class="header-inner">
+    <div class="logo-area">
+      <div class="logo-mark">巡</div>
+      <div class="logo-texts">
+        <div class="logo-title">巡回みっけ</div>
+        <div class="logo-sub">数字の先に、会話がある。</div>
+      </div>
+    </div>
+    <div class="header-right">
+      <div class="pro-tag">Pro版</div>
+      <button class="hdr-icon-btn" onclick="toggleGuide()" title="使い方">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+        <span>使い方</span>
+      </button>
+      <button class="hdr-icon-btn" onclick="toggleSettings()" title="設定">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        <span>設定</span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<!-- 使い方パネル -->
+<div class="side-panel" id="guidePanel">
+  <div class="panel-backdrop" onclick="toggleGuide()"></div>
+  <div class="panel-body">
+    <div class="panel-header">
+      <div class="panel-title">使い方・目的</div>
+      <button class="panel-close" onclick="toggleGuide()">✕</button>
+    </div>
+    <div class="panel-content">
+      <div class="guide-section">
+        <div class="guide-label">🎯 このツールの目的</div>
+        <p class="guide-text">税理士・会計事務所が毎月作成する<strong>月次試算表の報告コメント</strong>を自動で3パターン準備します。1件あたり15〜30分かかる作業を、わずか数分に短縮できます。</p>
+      </div>
+      <div class="guide-section">
+        <div class="guide-label">📋 こんな場面で使えます</div>
+        <ul class="guide-list">
+          <li>毎月の顧問先への月次報告書の作成</li>
+          <li>経営者面談前のコメント準備</li>
+          <li>試算表説明資料への文章追加</li>
+          <li>新入スタッフのコメント作成トレーニング</li>
+        </ul>
+      </div>
+      <div class="guide-section">
+        <div class="guide-label">🚀 使い方（3ステップ）</div>
+        <ul class="guide-list">
+          <li><strong>STEP 1</strong>　試算表のExcel・PDFをドロップ<br><span class="guide-sub">ファイルがなければ手入力でもOK</span></li>
+          <li><strong>STEP 2</strong>　数値を確認・補足入力<br><span class="guide-sub">売上・利益・要因・来月見通しを入力</span></li>
+          <li><strong>STEP 3</strong>　トーンを選んで「生成」ボタン<br><span class="guide-sub">3パターンの台本を自動で準備</span></li>
+        </ul>
+      </div>
+      <div class="guide-section">
+        <div class="guide-label">💡 3パターンの使い分け</div>
+        <ul class="guide-list">
+          <li><strong>パターンA（簡潔型）</strong>　経営報告・要約向け</li>
+          <li><strong>パターンB（分析型）</strong>　月次レポート・標準向け</li>
+          <li><strong>パターンC（提案型）</strong>　経営者面談・提案向け</li>
+        </ul>
+      </div>
+      <div class="guide-section">
+        <div class="guide-label">⚙️ トーンの選び方</div>
+        <ul class="guide-list">
+          <li><strong>硬め・丁寧</strong>　上場企業・老舗企業向け</li>
+          <li><strong>標準</strong>　中小企業の一般的な報告に最適</li>
+          <li><strong>やわらかめ</strong>　経営者と親しい間柄・面談向け</li>
+        </ul>
+      </div>
+      <div class="guide-note">生成されたコメントはあくまで「たたき台」です。内容を確認・修正してからご利用ください。</div>
+    </div>
+  </div>
+</div>
+
+<!-- 設定パネル -->
+<div class="side-panel" id="settingsPanel">
+  <div class="panel-backdrop" onclick="toggleSettings()"></div>
+  <div class="panel-body">
+    <div class="panel-header">
+      <div class="panel-title">設定</div>
+      <button class="panel-close" onclick="toggleSettings()">✕</button>
+    </div>
+    <div class="panel-content">
+      <div class="guide-section">
+        <div class="guide-label">🎨 カラーテーマ</div>
+        <div class="theme-grid">
+          <button class="theme-btn active" id="theme-teal" onclick="setTheme('teal',this)">
+            <div class="theme-swatch" style="background:#0d5c6b"></div>
+            <div class="theme-name">ティール</div>
+            <div class="theme-desc">信頼・清潔感</div>
+          </button>
+          <button class="theme-btn" id="theme-navy" onclick="setTheme('navy',this)">
+            <div class="theme-swatch" style="background:#1e3a5f"></div>
+            <div class="theme-name">ネイビー</div>
+            <div class="theme-desc">権威・格式</div>
+          </button>
+        </div>
+      </div>
+      <div class="guide-section">
+        <div class="guide-label">📊 デモデータ・クリア</div>
+        <p class="guide-text" style="margin-bottom:14px;">実際の製造業（従業員20名規模）の典型的な数値でお試しいただけます。</p>
+        <div style="display:flex;gap:10px;">
+          <button class="demo-btn" onclick="loadDemo()">📋 デモデータを入力</button>
+          <button class="clear-btn" onclick="clearAll()">🗑 クリア</button>
+        </div>
+      </div>
+      <div class="demo-note">
+        デモデータについて<br>
+        業種：製造業（金属部品加工）／従業員20名規模<br>
+        売上：月商1,850万円前後を想定した典型的な数値です。<br>
+        実際の顧問先データとは異なります。
+      </div>
+    </div>
+  </div>
+</div>
+
+<main class="main">
+
+  <!-- エラー -->
+  <div class="error-box" id="errorBox"></div>
+
+  <!-- STEP BAR -->
+  <div class="step-bar" id="stepBar">
+    <div class="step">
+      <div class="step-num current" id="sn1">1</div>
+      <div class="step-label active-label">データ読み込み</div>
+    </div>
+    <div class="step-line" id="sl1"></div>
+    <div class="step">
+      <div class="step-num todo" id="sn2">2</div>
+      <div class="step-label todo-label" id="sl2-label">台本生成中</div>
+    </div>
+    <div class="step-line" id="sl2"></div>
+    <div class="step">
+      <div class="step-num todo" id="sn3">3</div>
+      <div class="step-label todo-label" id="sl3-label">確認・コピー</div>
+    </div>
+  </div>
+
+  <!-- 入力カード -->
+  <div id="formArea">
+
+    <!-- ファイルドロップ -->
+    <div class="card">
+      <div class="card-title">STEP 1　月次データを読み込む（推奨）</div>
+      <p class="section-hint">試算表のExcelまたはPDFをドロップすると、数値を自動で読み取ります</p>
+      <div class="drop-zone" id="dropZone">
+        <input type="file" class="drop-input" id="fileInput" accept=".xlsx,.xls,.pdf" />
+        <div class="drop-icon">📂</div>
+        <div class="drop-main">ここにファイルをドロップ</div>
+        <div class="drop-sub">またはクリックしてファイルを選択</div>
+        <div class="fmt-row">
+          <span class="fmt excel">Excel (.xlsx / .xls)</span>
+          <span class="fmt pdf">PDF</span>
+        </div>
+      </div>
+      <div class="file-info" id="fileInfo">
+        <span>📄</span>
+        <span class="file-name" id="fileName"></span>
+        <span class="file-size" id="fileSize"></span>
+        <button class="btn-clear" onclick="clearFile()">削除</button>
+      </div>
+    </div>
+
+    <!-- 手入力フォーム -->
+    <div class="card">
+      <div class="card-title">STEP 2　顧問先情報と数値を確認・補足する</div>
+      <p class="section-hint">ファイルを読み込んだ場合も、内容を確認・修正できます。顧問先情報も設定できます</p>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label>顧問先名（任意）</label>
+          <input type="text" id="clientName" placeholder="例：株式会社〇〇製作所" />
+        </div>
+        <div class="form-group">
+          <label>経営者との関係性</label>
+          <select id="relationship">
+            <option value="standard">標準（通常の顧問関係）</option>
+            <option value="new">新規・まだ関係が浅い</option>
+            <option value="close">親密（長年のお付き合い）</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-row single" style="margin-bottom:16px;">
+        <div class="form-group">
+          <label>担当職員のスタイル</label>
+          <select id="staffStyle">
+            <option value="standard">標準（一般的な担当者）</option>
+            <option value="junior">新人・若手（経験が浅い）</option>
+            <option value="senior">ベテラン（経験豊富）</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>業種</label>
+          <select id="industry">
+            <option value="">選択してください</option>
+            <option>製造業</option><option>建設業</option><option>卸売業</option>
+            <option>小売業</option><option>飲食業</option><option>美容・サービス業</option>
+            <option>IT・情報サービス業</option><option>不動産業</option>
+            <option>医療・介護業</option><option>その他サービス業</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>対象年月 <span class="req">*</span></label>
+          <select id="targetMonth"></select>
+        </div>
+      </div>
+
+      <div class="form-row three">
+        <div class="form-group">
+          <label>当月売上（万円）<span class="req">*</span></label>
+          <input type="number" id="salesCurrent" placeholder="例：580" />
+        </div>
+        <div class="form-group">
+          <label>前月売上（万円）</label>
+          <input type="number" id="salesPrev" placeholder="例：520" />
+        </div>
+        <div class="form-group">
+          <label>前年同月売上（万円）</label>
+          <input type="number" id="salesLastYear" placeholder="例：540" />
+        </div>
+      </div>
+
+      <div class="form-row three">
+        <div class="form-group">
+          <label>当月営業利益（万円）</label>
+          <input type="number" id="profitCurrent" placeholder="例：42" />
+        </div>
+        <div class="form-group">
+          <label>前月営業利益（万円）</label>
+          <input type="number" id="profitPrev" placeholder="例：35" />
+        </div>
+        <div class="form-group">
+          <label>売上原価率（%）</label>
+          <input type="number" id="costRate" placeholder="例：62" />
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label>経費増加項目</label>
+          <input type="text" id="expenseUp" placeholder="例：人件費、仕入費用" />
+        </div>
+        <div class="form-group">
+          <label>経費減少項目</label>
+          <input type="text" id="expenseDown" placeholder="例：広告費、光熱費" />
+        </div>
+      </div>
+
+      <div class="form-row single">
+        <div class="form-group">
+          <label>売上増減の要因・特記事項</label>
+          <textarea id="reason" placeholder="例：新規顧客2件獲得、季節需要の高まり、〇〇キャンペーン効果など"></textarea>
+        </div>
+      </div>
+      <div class="form-row single">
+        <div class="form-group">
+          <label>来月の見通し・課題</label>
+          <textarea id="outlook" placeholder="例：来月は〇〇により増収見込み、人件費高止まりが課題など"></textarea>
+        </div>
+      </div>
+      <div class="form-row single">
+        <div class="form-group">
+          <label>経営者が抱えている課題・悩み</label>
+          <textarea id="issue" placeholder="例：後継者問題、人材不足、設備の老朽化、新規顧客開拓 など"></textarea>
+        </div>
+      </div>
+    </div>
+
+    <!-- トーン＋生成ボタン -->
+    <div class="card">
+      <div class="card-title">STEP 3　会話台本を生成する</div>
+      <div class="tone-wrap">
+        <div class="tone-group">
+          <button class="tone-btn" onclick="setTone('formal',this)">硬め・丁寧</button>
+          <button class="tone-btn active" onclick="setTone('standard',this)">標準</button>
+          <button class="tone-btn" onclick="setTone('soft',this)">やわらかめ</button>
+        </div>
+      </div>
+      <button class="btn-generate" id="generateBtn" onclick="generate()">
+        <span class="btn-icon">✦</span>
+        会話台本を作成する
+      </button>
+    </div>
+
+  </div><!-- /formArea -->
+
+  <!-- ローディング -->
+  <div class="loading-area" id="loadingArea">
+    <div class="spinner"></div>
+    <div class="loading-title">会話台本を準備しています</div>
+    <div class="loading-sub">数値の読み取り・要因分析・コメント生成を行っています...</div>
+    <div class="loading-steps" id="loadingSteps"></div>
+  </div>
+
+  <!-- 出力エリア -->
+  <div class="output-area" id="outputArea">
+
+    <!-- サマリーカード -->
+    <div class="summary-card">
+      <div class="summary-header">
+        <div class="summary-header-title">分析サマリー</div>
+        <div class="summary-meta" id="outputMeta"></div>
+      </div>
+      <div class="summary-grid" id="summaryGrid"></div>
+      <div class="insights-row" id="insightsRow"></div>
+    </div>
+
+    <!-- コメント3パターン -->
+    <div class="comment-card">
+      <div class="comment-header">
+        <div class="comment-type" id="labelA">パターン A　数値重視・簡潔型</div>
+        <div class="comment-badge" id="badgeA">経営報告向け</div>
+      </div>
+      <div class="comment-body" id="commentA"></div>
+      <div class="comment-footer">
+        <button class="btn-copy" onclick="copyText('commentA',this)">コピー</button>
+      </div>
+    </div>
+
+    <div class="comment-card">
+      <div class="comment-header">
+        <div class="comment-type" id="labelB">パターン B　要因分析・標準型</div>
+        <div class="comment-badge" id="badgeB">月次レポート向け</div>
+      </div>
+      <div class="comment-body" id="commentB"></div>
+      <div class="comment-footer">
+        <button class="btn-copy" onclick="copyText('commentB',this)">コピー</button>
+      </div>
+    </div>
+
+    <div class="comment-card">
+      <div class="comment-header">
+        <div class="comment-type" id="labelC">パターン C　提案型・将来志向型</div>
+        <div class="comment-badge" id="badgeC">経営者面談向け</div>
+      </div>
+      <div class="comment-body" id="commentC"></div>
+      <div class="comment-footer">
+        <button class="btn-copy" onclick="copyText('commentC',this)">コピー</button>
+      </div>
+    </div>
+
+    <button class="btn-reset" onclick="resetAll()">最初からやり直す</button>
+
+  </div><!-- /outputArea -->
+
+</main>
+
+<footer class="footer">
+  Smile Plus Consulting　巡回みっけ Pro v1.0　税務みっけシリーズ　|　「考えるを、ひとりにしない」
+</footer>
+
+<script>
+// ============================================================
+// 設定
+// ============================================================
+const WORKER_URL = 'https://kaikan-mikke.yymmatsu.workers.dev';
+
+if (typeof pdfjsLib !== 'undefined') {
+  pdfjsLib.GlobalWorkerOptions.workerSrc =
+    'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+}
+
+let currentTone = 'standard';
+let fileData = null;
+let fileType = null;
+
+// ============================================================
+// 年月プルダウン
+// ============================================================
+(function() {
+  const sel = document.getElementById('targetMonth');
+  const now = new Date();
+  for (let i = 0; i < 24; i++) {
+    const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+    const label = `${d.getFullYear()}年${String(d.getMonth()+1).padStart(2,'0')}月度`;
+    const opt = document.createElement('option');
+    opt.value = label; opt.textContent = label;
+    if (i === 1) opt.selected = true;
+    sel.appendChild(opt);
+  }
+})();
+
+// ============================================================
+// トーン
+// ============================================================
+function setTone(tone, btn) {
+  currentTone = tone;
+  document.querySelectorAll('.tone-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+}
+
+// ============================================================
+// ステップバー更新
+// ============================================================
+function setStep(n) {
+  for (let i = 1; i <= 3; i++) {
+    const num = document.getElementById('sn' + i);
+    if (i < n) { num.className = 'step-num done'; num.textContent = '✓'; }
+    else if (i === n) { num.className = 'step-num current'; num.textContent = i; }
+    else { num.className = 'step-num todo'; num.textContent = i; }
+  }
+  const labels = ['データ入力','台本生成中','確認・コピー'];
+  for (let i = 1; i <= 3; i++) {
+    const lbl = document.getElementById('sl' + i + '-label') || document.querySelector('.step-bar .step:nth-child(' + (i*2-1) + ') .step-label');
+  }
+  if (document.getElementById('sl1')) document.getElementById('sl1').className = 'step-line' + (n > 1 ? ' done' : '');
+  if (document.getElementById('sl2')) document.getElementById('sl2').className = 'step-line' + (n > 2 ? ' done' : '');
+}
+
+// ============================================================
+// ファイル操作
+// ============================================================
+const dropZone = document.getElementById('dropZone');
+const fileInput = document.getElementById('fileInput');
+
+dropZone.addEventListener('dragover', e => { e.preventDefault(); dropZone.classList.add('dragover'); });
+dropZone.addEventListener('dragleave', () => dropZone.classList.remove('dragover'));
+dropZone.addEventListener('drop', e => { e.preventDefault(); dropZone.classList.remove('dragover'); if (e.dataTransfer.files[0]) handleFile(e.dataTransfer.files[0]); });
+fileInput.addEventListener('change', e => { if (e.target.files[0]) handleFile(e.target.files[0]); });
+
+async function handleFile(file) {
+  clearError();
+  const ext = file.name.split('.').pop().toLowerCase();
+  if (!['xlsx','xls','pdf'].includes(ext)) { showError('Excel（.xlsx/.xls）またはPDFを選択してください。'); return; }
+  document.getElementById('fileName').textContent = file.name;
+  document.getElementById('fileSize').textContent = fmtSize(file.size);
+  document.getElementById('fileInfo').classList.add('visible');
+  dropZone.classList.add('has-file');
+  try {
+    if (ext === 'pdf') { fileType = 'pdf_text'; fileData = await readPDF(file); }
+    else { fileType = 'excel'; fileData = await readExcel(file); }
+  } catch(e) { showError('ファイル読み込み失敗：' + e.message); clearFile(); }
+}
+
+async function readExcel(file) {
+  return new Promise((res,rej) => {
+    const r = new FileReader();
+    r.onload = e => {
+      try {
+        const wb = XLSX.read(e.target.result, { type:'binary' });
+        let csv = '';
+        wb.SheetNames.forEach(n => { csv += `\n--- ${n} ---\n` + XLSX.utils.sheet_to_csv(wb.Sheets[n]); });
+        res(csv);
+      } catch(err) { rej(err); }
+    };
+    r.onerror = () => rej(new Error('読み込みエラー'));
+    r.readAsBinaryString(file);
+  });
+}
+
+async function readPDF(file) {
+  const buf = await file.arrayBuffer();
+  const pdf = await pdfjsLib.getDocument({ data: buf }).promise;
+  let text = '';
+  for (let i = 1; i <= pdf.numPages; i++) {
+    const page = await pdf.getPage(i);
+    const content = await page.getTextContent();
+    text += content.items.map(it => it.str).join(' ') + '\n';
+  }
+  return text;
+}
+
+function clearFile() {
+  fileData = null; fileType = null;
+  document.getElementById('fileInfo').classList.remove('visible');
+  dropZone.classList.remove('has-file');
+  fileInput.value = '';
+}
+
+function fmtSize(b) {
+  if (b < 1024) return b + 'B';
+  if (b < 1048576) return (b/1024).toFixed(1) + 'KB';
+  return (b/1048576).toFixed(1) + 'MB';
+}
+
+// ============================================================
+// 生成
+// ============================================================
+async function generate() {
+  clearError();
+  let sendData, sendFileType;
+
+  if (fileData) {
+    sendData = fileData; sendFileType = fileType;
+  } else {
+    const sales = parseFloat(document.getElementById('salesCurrent').value);
+    if (!sales) { showError('当月売上を入力してください。'); return; }
+    sendFileType = 'text';
+    sendData = {
+      industry: document.getElementById('industry').value || '不明',
+      targetMonth: document.getElementById('targetMonth').value,
+      salesCurrent: sales,
+      salesPrev: parseFloat(document.getElementById('salesPrev').value) || null,
+      salesLastYear: parseFloat(document.getElementById('salesLastYear').value) || null,
+      profitCurrent: parseFloat(document.getElementById('profitCurrent').value) || null,
+      profitPrev: parseFloat(document.getElementById('profitPrev').value) || null,
+      costRate: parseFloat(document.getElementById('costRate').value) || null,
+      expenseUp: document.getElementById('expenseUp').value,
+      expenseDown: document.getElementById('expenseDown').value,
+      reason: document.getElementById('reason').value,
+      outlook: document.getElementById('outlook').value,
+    };
+  }
+
+  document.getElementById('formArea').style.display = 'none';
+  document.getElementById('generateBtn').disabled = true;
+  setStep(2);
+  showLoading();
+
+  try {
+    const res = await fetch(`${WORKER_URL}/analyze`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ data: sendData, tone: currentTone, fileType: sendFileType }),
+    });
+    const json = await res.json();
+    if (!res.ok || json.error) throw new Error(json.error || 'サーバーエラー');
+    hideLoading();
+    setStep(3);
+    renderResult(json.result);
+  } catch(e) {
+    document.getElementById('formArea').style.display = 'block';
+    document.getElementById('generateBtn').disabled = false;
+    hideLoading();
+    setStep(1);
+    showError('生成に失敗しました：' + e.message);
+  }
+}
+
+// ============================================================
+// 結果描画
+// ============================================================
+function renderResult(result) {
+  const s = result.summary || {};
+  const c = result.comments || {};
+  const sign = v => v == null ? '' : v >= 0 ? 'up' : 'down';
+  const fmt  = v => v == null ? '-' : (v >= 0 ? '+' : '') + v + '%';
+
+  // サマリーグリッド
+  document.getElementById('summaryGrid').innerHTML = `
+    <div class="stat-cell"><div class="stat-label">当月売上</div><div class="stat-val">${s.salesCurrent != null ? s.salesCurrent + '万' : '-'}</div></div>
+    <div class="stat-cell"><div class="stat-label">前月比</div><div class="stat-val ${sign(s.momDiff)}">${fmt(s.momDiff)}</div></div>
+    <div class="stat-cell"><div class="stat-label">前年同月比</div><div class="stat-val ${sign(s.yoyDiff)}">${fmt(s.yoyDiff)}</div></div>
+    <div class="stat-cell"><div class="stat-label">営業利益</div><div class="stat-val ${sign(s.profitCurrent)}">${s.profitCurrent != null ? s.profitCurrent + '万' : '-'}</div></div>
+  `;
+
+  // 課題・提案
+  const issues = (result.issues || []).map(i => `<div class="insight-item">${i}</div>`).join('');
+  const recs   = (result.recommendations || []).map(r => `<div class="insight-item">${r}</div>`).join('');
+  document.getElementById('insightsRow').innerHTML = `
+    <div class="insight-box"><div class="insight-title">📌 今月の課題</div>${issues || '<div class="insight-item">特記事項なし</div>'}</div>
+    <div class="insight-box"><div class="insight-title">💡 改善提案</div>${recs || '<div class="insight-item">特記事項なし</div>'}</div>
+  `;
+
+  // コメント
+  ['A','B','C'].forEach(p => {
+    const d = c[p] || {};
+    document.getElementById('label'+p).textContent = `パターン ${p}　${d.label || ''}`;
+    document.getElementById('badge'+p).textContent = d.badge || '';
+    document.getElementById('comment'+p).textContent = d.text || '';
+  });
+
+  const toneLabel = currentTone === 'formal' ? '硬め' : currentTone === 'soft' ? 'やわらかめ' : '標準';
+  document.getElementById('outputMeta').textContent =
+    `${s.industry || ''} ｜ ${s.targetMonth || ''} ｜ ${toneLabel}`;
+
+  document.getElementById('outputArea').classList.add('visible');
+  setTimeout(() => document.getElementById('outputArea').scrollIntoView({ behavior:'smooth' }), 100);
+}
+
+// ============================================================
+// ローディング
+// ============================================================
+const loadingSteps = ['ファイルを解析しています...','数値・増減を読み取っています...','要因分析を実行中...','コメントを3パターン生成中...'];
+let stepTimer;
+function showLoading() {
+  document.getElementById('loadingArea').classList.add('visible');
+  const c = document.getElementById('loadingSteps'); c.innerHTML = '';
+  let i = 0;
+  stepTimer = setInterval(() => {
+    if (i < loadingSteps.length) {
+      const d = document.createElement('div');
+      d.className = 'loading-step';
+      d.style.animationDelay = '0s';
+      d.innerHTML = `<span class="check">✓</span>${loadingSteps[i]}`;
+      c.appendChild(d); i++;
+    }
+  }, 1100);
+}
+function hideLoading() { clearInterval(stepTimer); document.getElementById('loadingArea').classList.remove('visible'); }
+
+// ============================================================
+// ユーティリティ
+// ============================================================
+function showError(msg) { const b = document.getElementById('errorBox'); b.textContent = '⚠ ' + msg; b.classList.add('visible'); }
+function clearError() { document.getElementById('errorBox').classList.remove('visible'); }
+
+function copyText(id, btn) {
+  navigator.clipboard.writeText(document.getElementById(id).textContent).then(() => {
+    btn.textContent = 'コピーしました！'; btn.classList.add('copied');
+    setTimeout(() => { btn.textContent = 'コピー'; btn.classList.remove('copied'); }, 2000);
+  });
+}
+
+function resetAll() {
+  document.getElementById('outputArea').classList.remove('visible');
+  document.getElementById('formArea').style.display = 'block';
+  document.getElementById('generateBtn').disabled = false;
+  clearFile(); clearError();
+  document.querySelectorAll('input,textarea').forEach(el => el.value = '');
+  document.getElementById('industry').selectedIndex = 0;
+  currentTone = 'standard';
+  document.querySelectorAll('.tone-btn').forEach((b,i) => b.classList.toggle('active', i===1));
+  setStep(1);
+  window.scrollTo({ top:0, behavior:'smooth' });
+}
+
+// ============================================================
+// パネル開閉
+// ============================================================
+function toggleGuide() {
+  document.getElementById('guidePanel').classList.toggle('open');
+  document.getElementById('settingsPanel').classList.remove('open');
+}
+function toggleSettings() {
+  document.getElementById('settingsPanel').classList.toggle('open');
+  document.getElementById('guidePanel').classList.remove('open');
+}
+
+// ============================================================
+// カラーテーマ切替
+// ============================================================
+const themes = {
+  teal: { '--teal': '#0d5c6b', '--teal2': '#0a4a57', '--teal3': '#e8f4f5' },
+  navy: { '--teal': '#1e3a5f', '--teal2': '#162d4a', '--teal3': '#e8edf5' },
+};
+function setTheme(name, btn) {
+  Object.entries(themes[name]).forEach(([k,v]) => document.documentElement.style.setProperty(k,v));
+  document.querySelectorAll('.theme-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+}
+
+// ============================================================
+// デモデータ（製造業・金属部品加工・従業員20名規模）
+// ============================================================
+const DEMO = {
+  industry:     '製造業',
+  salesCurrent: 1850,
+  salesPrev:    1720,
+  salesLastYear:1780,
+  profitCurrent:148,
+  profitPrev:   125,
+  costRate:     67,
+  expenseUp:    '人件費（残業代増）、材料費（鉄鋼・アルミ高騰）',
+  expenseDown:  '外注加工費、消耗品費',
+  reason:       '主要取引先（A社）からの追加受注2件獲得。設備稼働率が前月比6%向上し、固定費の吸収が進んだ。新規顧客（B社）への試作品納品も完了し、来月以降の量産化が見込まれる。',
+  outlook:      'B社の量産受注が確定すれば月商2,000万円台が視野に入る。一方、材料費の高止まりが続いており、仕入コスト削減と価格転嫁の検討が急務。設備老朽化（旋盤1台）の修繕費計上も予定。',
+};
+function loadDemo() {
+  const sel = document.getElementById('industry');
+  for (let i = 0; i < sel.options.length; i++) {
+    if (sel.options[i].value === DEMO.industry || sel.options[i].textContent === DEMO.industry) { sel.selectedIndex = i; break; }
+  }
+  document.getElementById('salesCurrent').value  = DEMO.salesCurrent;
+  document.getElementById('salesPrev').value      = DEMO.salesPrev;
+  document.getElementById('salesLastYear').value  = DEMO.salesLastYear;
+  document.getElementById('profitCurrent').value  = DEMO.profitCurrent;
+  document.getElementById('profitPrev').value     = DEMO.profitPrev;
+  document.getElementById('costRate').value       = DEMO.costRate;
+  document.getElementById('expenseUp').value      = DEMO.expenseUp;
+  document.getElementById('expenseDown').value    = DEMO.expenseDown;
+  document.getElementById('reason').value         = DEMO.reason;
+  document.getElementById('outlook').value        = DEMO.outlook;
+  document.getElementById('settingsPanel').classList.remove('open');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+function clearAll() {
+  document.querySelectorAll('input,textarea').forEach(el => el.value = '');
+  document.getElementById('industry').selectedIndex = 0;
+  clearFile();
+  document.getElementById('settingsPanel').classList.remove('open');
+}
+</script>
+</body>
+</html>
